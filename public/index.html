@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DURIAN 榴莲忘返 · 局域网版</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="bg-poster"></div>
+
+    <main class="app">
+      <header class="hero">
+        <h1>DURIAN 榴莲忘返</h1>
+        <p>库存盲牌 · 接单翻单 · 按铃查账</p>
+      </header>
+
+      <section id="entry" class="entry card">
+        <label class="field">
+          <span>昵称</span>
+          <input id="nameInput" maxlength="16" placeholder="例如：老榴莲" />
+        </label>
+
+        <div class="join-line">
+          <input id="codeInput" maxlength="5" placeholder="房间码" />
+          <button id="joinBtn" class="btn warm">加入房间</button>
+          <button id="createBtn" class="btn cool">创建房间</button>
+        </div>
+
+        <p class="tip">尽量按实体规则体验：2~7 人，怒气值先到 7 的玩家触发终局。</p>
+      </section>
+
+      <section id="game" class="game hidden">
+        <div class="top card">
+          <div class="chips">
+            <span class="chip">房间 <strong id="roomCode">-</strong></span>
+            <span class="chip">状态 <strong id="roomState">等待中</strong></span>
+            <span class="chip">轮次 <strong id="roundNo">0</strong></span>
+            <span class="chip">下个怒气筹码 <strong id="nextToken">1</strong></span>
+            <span class="chip">订单牌堆 <strong id="deckLeft">0</strong></span>
+          </div>
+          <div class="top-actions">
+            <button id="startBtn" class="btn cool">开始游戏</button>
+          </div>
+        </div>
+
+        <div class="layout">
+          <aside class="card players">
+            <h3>玩家怒气榜</h3>
+            <ul id="playerList"></ul>
+          </aside>
+
+          <section class="center-col">
+            <div class="card action">
+              <h3>行动区</h3>
+              <p id="turnText">等待开局</p>
+
+              <div id="normalActions" class="actions-row">
+                <button id="takeOrderBtn" class="btn warm">接单（抽牌）</button>
+                <button id="ringBtn" class="btn danger">按铃查账</button>
+              </div>
+
+              <div id="pendingFruit" class="pending hidden">
+                <p class="pending-title">你抽到了订单卡，选一边接单</p>
+                <div id="fruitChoices" class="choices"></div>
+              </div>
+
+              <div id="pendingGorilla" class="pending hidden">
+                <p id="gorillaHint" class="pending-title"></p>
+                <p class="sub">请点击下方订单列中高亮的可翻目标</p>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3>订单列</h3>
+              <div id="orderRow" class="order-row"></div>
+            </div>
+
+            <div class="card">
+              <h3>库存信息（自己看不到自己的库存）</h3>
+              <div id="inventoryRow" class="inventory-row"></div>
+            </div>
+
+            <div id="checkPanel" class="card hidden">
+              <h3>最近一次查账结果</h3>
+              <div id="checkBody"></div>
+            </div>
+          </section>
+
+          <aside class="card logs">
+            <h3>记录 / 聊天</h3>
+            <div id="logList" class="log-list"></div>
+            <form id="chatForm" class="chat-form">
+              <input id="chatInput" maxlength="120" placeholder="输入聊天内容" />
+              <button class="btn cool" type="submit">发送</button>
+            </form>
+          </aside>
+        </div>
+      </section>
+    </main>
+
+    <div id="toast" class="toast hidden"></div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="/main.js"></script>
+  </body>
+</html>
