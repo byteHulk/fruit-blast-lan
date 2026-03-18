@@ -40,6 +40,7 @@
             <span class="chip">订单牌堆 <strong id="deckLeft">0</strong></span>
           </div>
           <div class="top-actions">
+            <button id="addAiBtn" class="btn warm">加入 AI</button>
             <button id="startBtn" class="btn cool">开始游戏</button>
           </div>
         </div>
@@ -80,15 +81,10 @@
               <h3>库存信息（自己看不到自己的库存）</h3>
               <div id="inventoryRow" class="inventory-row"></div>
             </div>
-
-            <div id="checkPanel" class="card hidden">
-              <h3>最近一次查账结果</h3>
-              <div id="checkBody"></div>
-            </div>
           </section>
 
           <aside class="card logs">
-            <h3>记录 / 聊天</h3>
+            <h3>桌边话筒</h3>
             <div id="logList" class="log-list"></div>
             <form id="chatForm" class="chat-form">
               <input id="chatInput" maxlength="120" placeholder="输入聊天内容" />

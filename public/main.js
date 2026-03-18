@@ -12,6 +12,7 @@ const nameInput = document.getElementById('nameInput');
 const codeInput = document.getElementById('codeInput');
 const createBtn = document.getElementById('createBtn');
 const joinBtn = document.getElementById('joinBtn');
+const addAiBtn = document.getElementById('addAiBtn');
 const startBtn = document.getElementById('startBtn');
 
 const roomCodeEl = document.getElementById('roomCode');
@@ -33,8 +34,6 @@ const gorillaHint = document.getElementById('gorillaHint');
 
 const orderRow = document.getElementById('orderRow');
 const inventoryRow = document.getElementById('inventoryRow');
-const checkPanel = document.getElementById('checkPanel');
-const checkBody = document.getElementById('checkBody');
 
 const logList = document.getElementById('logList');
 const chatForm = document.getElementById('chatForm');
@@ -42,6 +41,21 @@ const chatInput = document.getElementById('chatInput');
 
 const toast = document.getElementById('toast');
 let toastTimer = null;
+const NAME_STORAGE_KEY = 'fruit-blast-lan:name';
+
+function loadSavedName() {
+  try {
+    return localStorage.getItem(NAME_STORAGE_KEY) || '';
+  } catch {
+    return '';
+  }
+}
+
+function saveName(name) {
+  try {
+    localStorage.setItem(NAME_STORAGE_KEY, name);
+  } catch {}
+}
 
 function showToast(text) {
   toast.textContent = text;
@@ -67,6 +81,7 @@ function requireName() {
     showToast('请输入昵称');
     return null;
   }
+  saveName(name);
   return name;
 }
 
@@ -82,6 +97,7 @@ function renderPlayers(room) {
 
     let suffix = '';
     if (p.id === room.hostId) suffix += ' 房主';
+    if (p.isAi) suffix += ' AI';
     if (p.id === room.activePlayerId) suffix += ' 行动中';
     if (room.winnerIds.includes(p.id)) suffix += ' 胜者';
 
@@ -167,6 +183,8 @@ function renderOrders(room) {
   room.orderRow.forEach((o, idx) => {
     const div = document.createElement('div');
     div.className = 'order-card';
+    const chosenByName = o.chosenByName || room.players.find((p) => p.id === o.chosenById)?.name || '未知';
+    const flippedByText = o.flippedBy ? ` · 被 ${o.flippedByLabel || o.flippedBy} 翻过` : '';
 
     const canPick = pendingTargetIds.has(o.id);
     if (canPick) {
@@ -176,6 +194,7 @@ function renderOrders(room) {
 
     div.innerHTML = `
       <div><strong>#${idx + 1}</strong></div>
+      <div>出牌人：${chosenByName}${flippedByText}</div>
       <div>当前：${lineForSide(o.activeSide)}</div>
       <div>翻面后：${lineForSide(o.hiddenSide)}</div>
     `;
@@ -210,7 +229,8 @@ function renderInventory(room) {
 
     div.innerHTML = `
       <div class="title">${holderName} 的库存</div>
-      <div>${lineForSide(item.card.visibleSide)}</div>
+      <div>A 面：${lineForSide(item.card.sideA)}</div>
+      <div>B 面：${lineForSide(item.card.sideB)}</div>
     `;
     inventoryRow.appendChild(div);
   });
@@ -234,38 +254,13 @@ function renderLogs(room) {
   if (nearBottom) logList.scrollTop = logList.scrollHeight;
 }
 
-function renderCheck(room) {
-  if (!room.lastCheck) {
-    checkPanel.classList.add('hidden');
-    checkBody.innerHTML = '';
-    return;
-  }
-
-  checkPanel.classList.remove('hidden');
-
-  const caller = room.players.find((p) => p.id === room.lastCheck.callerId);
-  const blamed = room.players.find((p) => p.id === room.lastCheck.blamedId);
-
-  const toText = (totals) =>
-    Object.keys(totals)
-      .map((k) => `${fruitLabel(k)}:${totals[k]}`)
-      .join(' | ');
-
-  checkBody.innerHTML = `
-    <div>按铃者：${caller ? caller.name : '-'}</div>
-    <div>结果：${room.lastCheck.overloaded ? '爆单成立' : '未爆单'}</div>
-    <div>受罚：${blamed ? blamed.name : '-'} (+${room.lastCheck.token})</div>
-    <div>库存总量：${toText(room.lastCheck.inventoryTotals)}</div>
-    <div>订单原始：${toText(room.lastCheck.orderTotalsRaw)}</div>
-    <div>订单结算：${toText(room.lastCheck.orderTotalsFinal)}</div>
-  `;
-}
-
 function renderActions(room) {
   const meIsHost = room.hostId === room.meId;
   const canStart = meIsHost && room.state !== 'playing' && room.players.length >= room.minPlayers;
   startBtn.disabled = !canStart;
   startBtn.classList.toggle('hidden', !meIsHost || room.state === 'playing');
+  addAiBtn.disabled = !(meIsHost && room.state !== 'playing' && room.players.length < room.maxPlayers);
+  addAiBtn.classList.toggle('hidden', !meIsHost || room.state === 'playing');
 
   const meActive = room.activePlayerId === room.meId;
   const blockedByPending = !!room.pending?.type;
@@ -288,9 +283,10 @@ function render(room) {
   renderOrders(room);
   renderInventory(room);
   renderLogs(room);
-  renderCheck(room);
   renderActions(room);
 }
+
+nameInput.value = loadSavedName();
 
 createBtn.addEventListener('click', () => {
   const name = requireName();
@@ -310,6 +306,7 @@ joinBtn.addEventListener('click', () => {
 });
 
 startBtn.addEventListener('click', () => socket.emit('start-game'));
+addAiBtn.addEventListener('click', () => socket.emit('add-ai-player'));
 takeOrderBtn.addEventListener('click', () => socket.emit('take-order'));
 ringBtn.addEventListener('click', () => socket.emit('ring-bell'));
 
